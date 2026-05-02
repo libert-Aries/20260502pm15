@@ -361,7 +361,10 @@ class TodoApp:
         ttk.Button(btn_frame, text="保存", command=save_task).pack(side=tk.LEFT, padx=10)
         ttk.Button(btn_frame, text="取消", command=dialog.destroy).pack(side=tk.LEFT, padx=10)
 
-        dialog.center()
+        dialog.update_idletasks()
+        x = (dialog.winfo_screenwidth() - dialog.winfo_reqwidth()) // 2
+        y = (dialog.winfo_screenheight() - dialog.winfo_reqheight()) // 2
+        dialog.geometry(f"+{x}+{y}")
 
     def delete_selected_task(self):
         task = self.get_selected_task()
