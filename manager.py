@@ -57,6 +57,17 @@ class TaskManager:
                 return True
         return False
 
+    def toggle_task_completion(self, task_id: int) -> bool:
+        for task in self.tasks:
+            if task.id == task_id:
+                if task.completed:
+                    task.mark_pending()
+                else:
+                    task.mark_completed()
+                self.save_tasks()
+                return True
+        return False
+
     def delete_task(self, task_id: int) -> bool:
         for i, task in enumerate(self.tasks):
             if task.id == task_id:
@@ -81,7 +92,7 @@ class TaskManager:
 
     def get_completed_tasks(self) -> List[Task]:
         completed = [t for t in self.tasks if t.completed]
-        completed.sort(key=lambda x: x.created_at, reverse=True)
+        completed.sort(key=lambda x: x.get_time_for_sorting(), reverse=True)
         return completed
 
     def get_overdue_count(self) -> int:

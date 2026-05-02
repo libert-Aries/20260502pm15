@@ -189,12 +189,13 @@ class TodoApp:
         )
 
         for task in filtered_completed:
+            time_display = task.completed_at if task.completed_at else "未记录"
             self.completed_tree.insert("", tk.END, iid=str(task.id), values=(
                 task.category,
                 task.title,
                 task.due_date if task.due_date else "无",
                 self.priority_names[task.priority],
-                task.created_at
+                time_display
             ), tags=("completed",))
 
         pending_count = len(filtered_pending)
@@ -206,18 +207,35 @@ class TodoApp:
             self.status_label.config(text=f"⚠️ 有 {overdue_count} 个任务已超时！", foreground="#dc3545")
         else:
             self.status_label.config(text="就绪", foreground="black")
+        
+        self.selected_task_id = None
+        self.update_button_states(False)
+
+    def update_button_states(self, has_selection: bool):
+        state = tk.NORMAL if has_selection else tk.DISABLED
+        self.edit_btn.configure(state=state)
+        self.delete_btn.configure(state=state)
+        self.toggle_btn.configure(state=state)
 
     def on_pending_select(self, event):
         selection = self.pending_tree.selection()
         if selection:
             self.selected_task_id = int(selection[0])
             self.completed_tree.selection_remove(self.completed_tree.selection())
+            self.update_button_states(True)
+        else:
+            self.selected_task_id = None
+            self.update_button_states(False)
 
     def on_completed_select(self, event):
         selection = self.completed_tree.selection()
         if selection:
             self.selected_task_id = int(selection[0])
             self.pending_tree.selection_remove(self.pending_tree.selection())
+            self.update_button_states(True)
+        else:
+            self.selected_task_id = None
+            self.update_button_states(False)
 
     def get_selected_task(self) -> Optional[Task]:
         if not self.selected_task_id:
@@ -362,5 +380,5 @@ class TodoApp:
             messagebox.showwarning("提示", "请先选择一个任务")
             return
 
-        self.manager.update_task(task.id, completed=not task.completed)
+        self.manager.toggle_task_completion(task.id)
         self.refresh_lists()
